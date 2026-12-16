@@ -130,7 +130,7 @@ def glow(ctx, cx, cy, r, color=(255,205,120), alpha=150):
 # ================= LINGKUNGAN =================
 def sky_dawn(ctx, horizon, sun_x):
     """Fajar konsisten: tanpa bintang, matahari rendah kanan, awan bertepi cahaya."""
-    top, mid, low = (74,86,140), (196,128,128), (250,186,118)
+    top, mid, low = (58,72,132), (205,126,126), (255,194,122)
     arr = np.zeros((ctx.H*SS, ctx.W*SS, 3), dtype=np.uint8)
     for y in range(ctx.H*SS):
         t = min(1.0, y/(horizon*SS))
@@ -138,17 +138,18 @@ def sky_dawn(ctx, horizon, sun_x):
         arr[y,:,:] = c
     ctx.img.paste(Image.fromarray(arr), (0,0))
     ctx.d = ImageDraw.Draw(ctx.img, "RGBA")
-    glow(ctx, sun_x, horizon-30, 430, (255,190,105), 170)
+    glow(ctx, sun_x, horizon-30, 560, (255,190,105), 190)
+    for ang in (-24,-14,-6,4,13,23):
+        a=math.radians(180+ang); ctx.line([(sun_x,horizon-30),(sun_x+math.cos(a)*1050,horizon-30+math.sin(a)*1050)],(255,205,140,42),34)
     ctx.ell((sun_x-52, horizon-82, sun_x+52, horizon+22), (255,224,160))
     r = random.Random(7)
-    for (cx,cy,w,h,seed) in [(420,190,560,64,1),(1180,130,640,72,2),(1900,220,520,58,3),
-                             (760,330,430,48,4),(1560,360,380,42,5)]:
+    for (cx,cy,w,h,seed) in [(420,170,620,78,1),(1180,112,720,86,2),(1900,196,600,72,3),(760,306,520,58,4),(1560,338,470,52,5),(210,390,430,50,6),(2050,390,520,56,7),(980,430,420,44,8)]:
         blob(ctx, cx, cy+10, w/2, h/2, (150,116,140,205), seed=seed, wob=0.22)
         blob(ctx, cx-14, cy-6, w/2.15, h/2.2, (216,170,168,225), seed=seed+9, wob=0.22)
         # tepi bawah awan menangkap cahaya fajar
         blob(ctx, cx+30, cy+h*0.30, w/2.6, h*0.22, (250,196,150,190), seed=seed+20, wob=0.25)
     # burung jauh kecil (siluet, bukan diff)
-    for (x,y,s) in [(980,300,16),(1040,262,12),(900,352,11)]:
+    for (x,y,s) in [(980,300,20),(1040,262,16),(900,352,14),(1760,300,18),(1840,258,14),(250,300,15)]:
         ctx.line(curve([(x-s,y),(x-s*0.4,y-s*0.5),(x,y),(x+s*0.4,y-s*0.5),(x+s,y)],24),
                  (60,58,92), 3)
     return ctx.rec("sky","sky",(0,0,ctx.W,horizon),zone="sky",
@@ -162,7 +163,14 @@ def hills(ctx, horizon):
     pts2 = [(0,horizon),(0,horizon-34),(420,horizon-72),(900,horizon-40),
             (1400,horizon-66),(2400,horizon-26),(2400,horizon)]
     ctx.poly(curve(pts2,120), (74,88,132))
-    brush(ctx,(0,horizon-160,2400,horizon),(96,104,150),seed=31,n=180,alpha=20)
+    brush(ctx,(0,horizon-160,2400,horizon),(96,104,150),seed=31,n=320,alpha=28)
+    r=random.Random(41)
+    for x in range(40,2380,74):
+        h=r.uniform(42,96); ctx.poly([(x,horizon-18),(x+24,horizon-18-h),(x+48,horizon-18)],(58,76,112,190))
+        ctx.rect((x+20,horizon-24,x+28,horizon-8),(54,62,92,190))
+    for x,y,w,h in [(1540,horizon-92,74,58),(1645,horizon-78,58,46),(1810,horizon-88,66,54)]:
+        ctx.rect((x,y,x+w,horizon-18),(82,88,126,205)); ctx.poly([(x-8,y),(x+w/2,y-34),(x+w+8,y)],(64,66,104,215))
+        ctx.rect((x+w*0.38,y+16,x+w*0.62,y+34),(255,205,130,220))
     return ctx.rec("hills","hills",(0,horizon-160,2400,horizon),zone="sky")
 
 def water(ctx, horizon, seed=5):
@@ -173,9 +181,9 @@ def water(ctx, horizon, seed=5):
     ctx.img.paste(Image.fromarray(arr), (0, horizon*SS))
     ctx.d = ImageDraw.Draw(ctx.img, "RGBA")
     r = random.Random(seed)
-    for _ in range(340):
+    for _ in range(620):
         y = r.uniform(horizon+16, ctx.H-14); x = r.uniform(0, ctx.W)
-        ln = r.uniform(22, 110)*(0.5+(y-horizon)/700)
+        ln = r.uniform(26, 150)*(0.5+(y-horizon)/650)
         f = r.uniform(0.75,1.5)
         ctx.line([(x,y),(x+ln,y+r.uniform(-2,2))],
                  shade((90,150,190),f)+(r.randint(40,110),), r.uniform(2,4.5))
@@ -214,13 +222,30 @@ def quay(ctx, x1, top, bottom, seed=6):
             ctx.line([(x+8,y+5),(x+w*0.55,y+4)], shade((210,196,176),f)+(150,), 3)
             x += w+r.uniform(3,9)
         y += h*0.82
-    ctx.rect((0,bottom-46,x1,bottom),(104,102,112))          # muka dinding
-    brush(ctx,(0,bottom-46,x1,bottom),(104,102,112),seed=seed+1,n=200,alpha=26)
+    # bayangan jalan di kaki bangunan: pita gelap memisah fasad dari jalan
+    im,d=ctx.layer()
+    d.rectangle([0,top*SS,x1*SS,(top+58)*SS],fill=(38,36,62,72))
+    ctx.composite(im,blur=5)
+    ctx.rect((0,bottom-46,x1,bottom),(82,86,102))            # muka dinding quay
+    brush(ctx,(0,bottom-46,x1,bottom),(82,86,102),seed=seed+1,n=200,alpha=26)
+    ctx.rect((0,bottom-46,x1,bottom-40),(58,60,78))          # garis bayangan bibir
     for x in range(30,int(x1),118):                          # blok batu dinding
         ctx.line([(x+r.uniform(-8,8),bottom-44),(x+r.uniform(-8,8),bottom-4)],
                   (72,72,86,170),3)
     ctx.rect((0,bottom-52,x1,bottom-42),(196,182,162))       # bibir terang
     ctx.rect((0,bottom-42,x1,bottom-36),(70,68,84,160))      # bayangan bibir
+    # tiang pancang + garis air: quay terbaca benda di atas laut, bukan menyatu
+    for x in range(46,int(x1),150):
+        ctx.rect((x,bottom-40,x+16,bottom+26),(74,58,46))
+        ctx.rect((x,bottom-40,x+5,bottom+26),(104,84,62))
+    im,d=ctx.layer()
+    d.rectangle([0,bottom*SS,x1*SS,(bottom+30)*SS],fill=(16,40,66,96))
+    ctx.composite(im,blur=4)
+    r2=random.Random(seed+7)
+    for x in range(8,int(x1)-30,54):                          # buih garis air
+        ln=r2.uniform(22,44)
+        ctx.line([(x,bottom+7+r2.uniform(-2,3)),(x+ln,bottom+7+r2.uniform(-2,3))],
+                 (214,236,242,190),4)
     # lumut + noda air di dinding
     for _ in range(46):
         x=r.uniform(0,x1); blob(ctx,x,r.uniform(bottom-40,bottom-6),r.uniform(14,44),
@@ -331,7 +356,9 @@ def building(ctx, name, x, base, w, h, wall, roof_c, seed=0, windows=(),
     window_unit(ctx,x+w+depth*0.34,top+h*0.30,34,54,lit=(seed%2==0),seed=seed+40,curtain=False)
     # fasad depan hangat kena fajar
     ctx.rect((x,top,x+w,base),wall)
-    brush(ctx,(x,top,x+w,base),wall,seed=seed+2,n=520,alpha=26)
+    brush(ctx,(x,top,x+w,base),wall,seed=seed+2,n=900,alpha=34)
+    ctx.line([(x+w-3,top+8),(x+w-3,base-8)],(255,214,160,190),7)
+    ctx.line([(x+3,top+8),(x+3,base-8)],(70,66,92,130),6)
     # gradasi cahaya fasad: kanan terang, kiri teduh
     im,d=ctx.layer()
     for i in range(24):
@@ -348,9 +375,24 @@ def building(ctx, name, x, base, w, h, wall, roof_c, seed=0, windows=(),
                 ctx.line([(xx,y),(xx+r.uniform(-3,3),y+24)],(150,116,102,90),3)
                 xx+=r.uniform(64,104)
             y+=27
-    # plint batu + noda kaki dinding
-    ctx.rect((x,base-34,x+w,base),(128,116,106))
-    brush(ctx,(x,base-34,x+w,base),(128,116,106),seed=seed+3,n=120,alpha=34)
+    # celah gelap tepi kiri: bangunan terpisah dari tetangganya, bukan menyatu
+    ctx.rect((x,top,x+11,base),(46,44,68,150))
+    ctx.rect((x+w-8,top,x+w,base),(255,216,168,120))
+    # plint batu tinggi berblok + garis kontak gelap di kaki dinding
+    ctx.rect((x,base-54,x+w,base),(116,104,96))
+    brush(ctx,(x,base-54,x+w,base),(116,104,96),seed=seed+3,n=140,alpha=34)
+    for bx in range(int(x)+26,int(x+w)-10,64):
+        ctx.line([(bx,base-52),(bx+r.uniform(-3,3),base-3)],(74,66,62,170),3)
+    ctx.rect((x,base-54,x+w,base-47),(188,172,152))
+    ctx.rect((x,base-5,x+w,base),(40,38,56,190))
+    # trotoar batu di depan fasad: alas rumah di atas jalan, jauh dari laut
+    ctx.poly([(x-30,base+52),(x+w+depth+16,base+34),(x+w+depth,base-52),(x,base)],
+             (172,156,138))
+    brush(ctx,(x-30,base-52,x+w+depth+16,base+52),(172,156,138),seed=seed+4,n=200,alpha=26)
+    for bx in range(int(x)-6,int(x+w+depth)-8,72):
+        ctx.line([(bx,base+46),(bx+14,base-6)],(116,102,90,150),3)
+    ctx.line([(x-30,base+52),(x+w+depth+16,base+34)],(84,76,70),7)   # curb gelap
+    ctx.line([(x-30,base+45),(x+w+depth+16,base+27)],(222,206,182,200),4)
     # atap: bidang depan + bidang samping + lis berbayang + genteng bervariasi
     rh=h*0.34; ridge_y=top-rh
     ctx.poly([(x+w,top),(x+w+depth,top-52),(x+w/2+depth*0.55,ridge_y-40),(x+w/2,ridge_y)],
@@ -389,13 +431,19 @@ def building(ctx, name, x, base, w, h, wall, roof_c, seed=0, windows=(),
         blob(ctx,chx+30+i*26,ridge_y-92-i*30,26+i*13,15+i*7,(232,224,228,86-i*13),
              seed=seed+60+i,wob=0.35)
     if sign:
+        # papan nama: lebar dari UKURAN TEKS NYATA + padding, di tengah fasad,
+        # di bawah bayangan lis — teks tidak pernah kepotong tepi papan/fasad
         sx,sy,txt,sz=sign
-        ctx.poly([(x+sx-6,y:=top+sy+44),(x+sx+len(txt)*sz*0.62+6,top+sy+44),
-                  (x+sx+len(txt)*sz*0.62,top+sy+54),(x+sx,top+sy+54)],(40,38,58,120))
-        ctx.rect((x+sx,top+sy,x+sx+len(txt)*sz*0.62,top+sy+44),(44,66,84))
-        ctx.rect((x+sx,top+sy,x+sx+len(txt)*sz*0.62,top+sy+44),None,
-                 outline=(214,182,120),width=3)
-        ctx.text((x+sx+len(txt)*sz*0.31,top+sy+23),txt,sz,(246,232,200),bold=True)
+        tw=ctx.d.textlength(txt,font=_font(sz,True))/SS
+        bw,bh=tw+44,sz+20
+        bx=x+(w-bw)/2; by=top+max(sy,30)
+        ctx.poly([(bx-6,by+bh),(bx+bw+6,by+bh),(bx+bw,by+bh+10),(bx,by+bh+10)],
+                 (40,38,58,120))
+        ctx.rect((bx,by,bx+bw,by+bh),(44,66,84))
+        ctx.rect((bx,by,bx+bw,by+bh),None,outline=(214,182,120),width=3)
+        for px in (bx+16,bx+bw-16):  # paku papan
+            ctx.ell((px-4,by+bh/2-4,px+4,by+bh/2+4),(214,182,120))
+        ctx.text((bx+bw/2,by+bh/2+1),txt,sz,(246,232,200),bold=True)
     for wd in windows:
         window_unit(ctx,x+wd["dx"],top+wd["dy"],wd.get("w",74),wd.get("h",104),
                     lit=wd.get("lit",True),seed=seed+wd["dx"],plant=wd.get("plant"))
@@ -811,11 +859,11 @@ def boat(ctx,name,cx,waterline,length=520,seed=73,flag=True,hull=(188,74,58),
     flag_bbox=None
     if flag:
         fx,fy=mast_x,mast_top
-        pts=curve([(fx,fy),(fx+86,fy+10),(fx+128,fy+34),(fx+74,fy+44),(fx,fy+52)],40)
+        pts=curve([(fx,fy),(fx+104,fy+12),(fx+156,fy+42),(fx+90,fy+54),(fx,fy+64)],40)
         ctx.poly(pts,(216,52,48))
-        ctx.poly(curve([(fx,fy+26),(fx+70,fy+30),(fx+74,fy+44),(fx,fy+52)],30),(178,38,40))
-        ctx.line([(fx,fy),(fx,fy+52)],(90,70,54),6)
-        flag_bbox=(fx-4,fy-4,fx+132,fy+56)
+        ctx.poly(curve([(fx,fy+32),(fx+84,fy+36),(fx+90,fy+54),(fx,fy+64)],30),(178,38,40))
+        ctx.line([(fx,fy),(fx,fy+64)],(90,70,54),6)
+        flag_bbox=(fx-4,fy-4,fx+160,fy+68)
     # gelombang haluan + riak
     for i in range(4):
         ctx.line(curve([(cx-L*0.52-i*22,waterline+16+i*13),(cx-L*0.2,waterline+26+i*13),
@@ -1165,7 +1213,8 @@ def person(ctx,name,x,base,H=300,pose="walking",facing=1,seed=0,skin=(226,168,12
            (hip[0]+f*hw,hip[1]+H*0.03),(hip[0]-f*hw,hip[1]+H*0.03),
            (waist[0]-f*hw*0.95,waist[1])]
     ctx.poly(curve(torso,60),top)
-    brush(ctx,(x-H*0.16,sho[1]-H*0.04,x+H*0.16,hip[1]+H*0.05),top,seed=seed,n=110,alpha=26)
+    brush(ctx,(x-H*0.16,sho[1]-H*0.04,x+H*0.16,hip[1]+H*0.05),top,seed=seed,n=220,alpha=38)
+    ctx.line(curve([(sho[0]+f*sw*0.92,sho[1]),(waist[0]+f*(hw*0.92+belly*H),waist[1]),(hip[0]+f*hw,hip[1]+H*0.03)],24),(255,214,160,175),5)
     im,d=ctx.layer()   # teduh kiri / terang kanan torso
     d.polygon(ctx.P([(sho[0]-f*sw,sho[1]),(sho[0]-f*sw*0.25,sho[1]),
                      (hip[0]-f*hw*0.3,hip[1]+H*0.03),(hip[0]-f*hw,hip[1]+H*0.03)]),

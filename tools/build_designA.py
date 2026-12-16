@@ -18,8 +18,7 @@ def render(deltas=frozenset()):
     K.water(ctx, HORIZON)
     K.reflection_column(ctx,"refl-sun",1560,1026,330,150,(255,196,120),175,seed=71)
     K.reflection_column(ctx,"refl-lamp-post",1420,1150,240,64,(255,204,130),140,seed=72)
-    K.gull_flock(ctx,[(620,240,54),(730,196,42),(540,300,36),(1700,180,48),
-                      (1820,238,38),(300,170,40)],seed=8)
+    K.gull_flock(ctx,[(620,240,62),(730,196,48),(540,300,42),(1700,180,56),(1820,238,44),(300,170,46),(1980,300,42),(1050,170,44)],seed=8)
     # mercusuar dulu: berkas di belakang bangunan, akibat padam utuh
     lamp_lit = "lamp_off" not in deltas
     K.lighthouse(ctx,"lighthouse",2160,1150,h=810,lit=lamp_lit,
@@ -28,37 +27,43 @@ def render(deltas=frozenset()):
         K.reflection_column(ctx,"refl-lighthouse",2160,1156,58,86,
                             (255,216,150),190,seed=94)
     K.small_boat(ctx,"boat-bg1",255,1215,length=300,seed=21,hull=(74,128,140))
-    K.small_boat(ctx,"boat-bg2",1210,1265,length=250,seed=22,hull=(150,92,72))
-    K.quay(ctx,1520,930,1145,seed=6)
+    K.small_boat(ctx,"boat-bg2",1210,1265,length=290,seed=22,hull=(150,92,72))
+    K.small_boat(ctx,"boat-bg3",1740,1185,length=260,seed=24,hull=(92,132,116))
+    K.reflection_column(ctx,"refl-boat-bg3",1740,1195,170,92,(255,204,140),130,seed=25)
+    K.quay(ctx,1520,930,1230,seed=6)
     # tiga bangunan bervolume
-    K.building(ctx,"b-dawn",70,950,380,475,(240,214,182),(178,88,66),seed=11,
+    K.building(ctx,"b-dawn",56,950,356,475,(240,214,182),(178,88,66),seed=11,
         windows=[dict(dx=36,dy=96,lit=True,plant="flowers"),
                  dict(dx=228,dy=96,lit=False,plant="herb"),
                  dict(dx=36,dy=252,lit=False),dict(dx=228,dy=252,lit=True)],
-        door_x=262,door_color=(64,104,94),sign=(52,26,"HARBOR INN",30))
+        door_x=262,door_color=(64,104,94),sign=(52,26,"HARBOR INN",34))
     awn=(40,138,138) if "awning_teal" in deltas else (204,62,50)
-    K.building(ctx,"b-market",545,950,475,405,(244,226,196),(92,108,130),seed=23,
+    K.building(ctx,"b-market",562,950,458,405,(244,226,196),(92,108,130),seed=23,
         windows=[dict(dx=38,dy=88,lit=True,plant="trailing"),
                  dict(dx=196,dy=88,lit=True),dict(dx=354,dy=88,lit=False,plant="herb")],
-        door_x=372,door_color=(154,70,52),sign=(118,24,"FISH MARKET",29),
+        door_x=372,door_color=(154,70,52),sign=(118,24,"FISH MARKET",34),depth=64,
         awning_spec=dict(dx=14,dy=182,w=385,color=awn))
-    win_lit = "window_dark" not in deltas
-    K.window_unit(ctx,605,800,205,122,lit=win_lit,seed=77,curtain=False)
+    # shop window always lit: the window diff moved to the brick house
+    # (rework: break the market marker cluster awning/window/flag/fish)
+    K.window_unit(ctx,605,800,205,122,lit=True,seed=77,curtain=False)
     ctx.rec("shop-window","window",(593,786,823,952),zone="street")
-    if win_lit:
-        K.light_pool(ctx,702,968,230,46,alpha=120)
-    K.building(ctx,"b-brick",1105,950,365,505,(222,188,168),(146,76,70),seed=31,
+    K.light_pool(ctx,702,968,230,46,alpha=120)
+    win_lit = "window_dark" not in deltas
+    K.building(ctx,"b-brick",1124,950,342,505,(222,188,168),(146,76,70),seed=31,
         brick=True,
         windows=[dict(dx=36,dy=100,lit=True,plant="herb"),
                  dict(dx=222,dy=100,lit=True,plant="flowers"),
-                 dict(dx=36,dy=272,lit=False),dict(dx=222,dy=272,lit=True)],
-        door_x=120,door_color=(88,66,104))
+                 dict(dx=36,dy=272,lit=False),
+                 dict(dx=205,dy=258,w=96,h=128,lit=win_lit)],
+        door_x=120,door_color=(88,66,104),sign=(0,26,"BAKERY",34),depth=64)
     K.laundry_line(ctx,455,438,1115,402,seed=12)
     K.bush(ctx,"bush1",500,962,w=150,h=96,seed=41,flowers=(232,118,132))
     K.bush(ctx,"bush2",1062,960,w=128,h=84,seed=42)
     K.bush(ctx,"bush3",1500,958,w=150,h=94,seed=43,flowers=(248,200,112))
     K.grass_tuft(ctx,150,1140,seed=44,scale=1.2); K.grass_tuft(ctx,1010,1142,seed=45)
     K.grass_tuft(ctx,1440,1140,seed=46,scale=1.3)
+    K.bush(ctx,"bush4",160,966,w=170,h=108,seed=47,flowers=(246,170,110))
+    K.bush(ctx,"bush5",1320,964,w=165,h=102,seed=48,flowers=(232,118,132))
     K.street_lamp(ctx,"lamp-street1",505,1075,h=265,seed=52)
     K.street_lamp(ctx,"lamp-street2",1420,1065,h=255,seed=53)
     # ---- keramaian jalan: kios+penjual, gerobak+pendorong, penyapu,
@@ -112,6 +117,9 @@ def render(deltas=frozenset()):
     K.barrel(ctx,"barrel-dock1",1835,1405,w=104,h=146,seed=85)
     K.crate(ctx,"crate-dock1",1965,1412,w=158,h=98,seed=86,ice=True,zone="dock")
     K.rope_coil(ctx,1700,1418,r=54,seed=87)
+    K.crate(ctx,"crate-dock2",1760,1420,w=150,h=92,seed=88,ice=False,zone="dock")
+    K.barrel(ctx,"barrel-dock2",2145,1418,w=96,h=132,seed=89,zone="dock")
+    K.rope_coil(ctx,2285,1424,r=62,seed=90)
     # penjaga + lentera (kolam cahaya di dermaga)
     j,_=K.person(ctx,"keeper",1965,1272,H=302,pose="keeper",facing=-1,seed=91,
         skin=(222,164,126),hair=(44,58,82),hat="cap",beard=(234,230,222),
@@ -143,8 +151,8 @@ def render(deltas=frozenset()):
 SCENE_META = dict(human_h=300, horizon_y=HORIZON, water=(0,HORIZON,W,H),
                   panel=(W,H), grounds={"street":1040,"dock":1330,"water":HORIZON},
                   chrome=[(26,26,144,66),(26,26,144,66)],
-                  diff_centers=[(2160,470),(700,800),(702,838),(760,905),
-                                (560,1030),(2305,1160),(1470,1110)])
+                  diff_centers=[(2160,397),(750,760),(1358,767),(575,945),
+                                (745,1000),(2248,1200),(1505,1150)])
 
 def diff_zones(ctx):
     """Zona diff ketat dari record aktual komponen (lamp = 3 subzona)."""
@@ -157,7 +165,7 @@ def diff_zones(ctx):
                 by["lighthouse-lamp"][2]+190,by["lighthouse-lamp"][3]+190),
                (2074,1152,2246,1218),(2112,648,2208,1052)],  # jendela menara
       "awning": [by["b-market-awning"]],
-      "window": [by["shop-window"],(472,920,932,1016)],   # + kolam cahaya
+      "window": [(1280,680,1440,890)],   # jendela rumah bata kanan bawah + glow
       "flag": [by["boat-flag"]],
       "fish": [by["fish-crate-fish"]],
       "cat": [by["cat"],(2120,1020,2420,1270)],           # + bayangan jatuh

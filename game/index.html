@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawn Harbor — Spot the 7 Changes</title>
+<style>
+  :root{
+    --bg:#04101f; --bg2:#06182b; --panel:#0a2238; --line:#5f93b8; --line2:#33597a;
+    --ink:#f4f8fc; --sub:#a9c6da; --cream:#fdf0d5; --red:#a83a34; --gold:#f5c65c;
+    --mint:#dff0d8; --mint-ink:#2e6b3e; --peach:#fde7d2; --peach-ink:#9c4a24;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 500px at 50% -80px,#0d2c47,var(--bg) 65%);color:var(--ink);
+       font-family:var(--sans);min-height:100vh}
+  .wrap{max-width:1600px;margin:0 auto;padding:14px 16px 12px}
+  /* ---------- header (design C style) ---------- */
+  header{display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(340px,1.35fr) auto auto auto;
+         gap:14px;align-items:stretch}
+  .title h1{font-family:var(--serif);font-size:44px;letter-spacing:1px;line-height:1.05;color:#fff;
+            text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .title p{color:var(--sub);font-size:19px;margin-top:6px}
+  .rule{border-radius:12px;overflow:hidden;border:1px solid #c98a6a;display:flex;flex-direction:column}
+  .rule .cap{background:linear-gradient(#b8443c,#96322d);text-align:center;font-weight:700;
+             letter-spacing:2px;font-size:15px;padding:5px 0 4px;color:#fff}
+  .rule .body{background:linear-gradient(#fff6df,var(--cream));color:#2c2620;text-align:center;
+              padding:7px 10px 8px;flex:1;display:flex;flex-direction:column;justify-content:center}
+  .rule .body b{font-size:24px}
+  .rule .body span{font-size:16px;color:#6b5a48}
+  .stat{background:linear-gradient(#0c2742,var(--panel));border:1.5px solid var(--line);
+        border-radius:12px;text-align:center;padding:8px 20px 6px;min-width:128px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .stat .lab{color:var(--sub);font-size:14px;font-weight:700;letter-spacing:2px}
+  .stat .val{font-size:36px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat .val.warn{color:#ff8f7a}
+  .hearts{font-size:30px;letter-spacing:4px;line-height:1.25;color:#f04b5a}
+  .hearts .off{color:#3a5a74}
+  /* rope divider under header */
+  .rope{height:8px;margin:12px 2px 10px;border-radius:4px;
+        background:repeating-linear-gradient(115deg,#8a6a44 0 10px,#6d5233 10px 20px);
+        box-shadow:0 2px 3px rgba(0,0,0,.5);opacity:.85}
+  .planbar{display:flex;align-items:center;gap:18px;border:1.5px solid var(--line2);
+           border-radius:10px;background:rgba(10,34,56,.75);padding:8px 16px;font-size:18px}
+  .pill{background:linear-gradient(#ffd98a,var(--gold));color:#3a2a08;font-weight:800;
+        border-radius:7px;padding:3px 12px;letter-spacing:1px;font-size:15px}
+  .planbar .fc{margin-left:auto;color:var(--sub);display:flex;gap:14px;align-items:center;
+               border-left:1px solid var(--line2);padding-left:18px}
+  .planbar .fc b{color:var(--gold);letter-spacing:1px}
+  /* ---------- panels ---------- */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .panel{position:relative;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;
+         aspect-ratio:8/5;background:#123;cursor:crosshair;user-select:none;-webkit-user-select:none;
+         box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .panel img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  .panel.fogged img{filter:blur(16px) brightness(.72) saturate(.8)!important;transform:scale(1.06)}
+  .fog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;
+       background:linear-gradient(180deg,rgba(210,226,238,.55),rgba(170,196,216,.75) 60%,rgba(140,175,200,.9))}
+  .panel.fogged .fog{opacity:1}
+  .tag{position:absolute;top:14px;left:14px;z-index:6;background:rgba(4,20,36,.88);
+       border:1.5px solid var(--line);border-radius:8px;padding:5px 16px;
+       font-family:var(--serif);font-weight:700;letter-spacing:2px;font-size:17px;color:#fff}
+  .lantern{position:absolute;top:10px;right:14px;z-index:6;width:14px;height:18px;border-radius:4px;
+           background:radial-gradient(circle at 50% 45%,#ffe9a8,#e8a33d 70%);border:1.5px solid #5a3d16;
+           box-shadow:0 0 16px 5px rgba(255,190,90,.55);pointer-events:none}
+  .tidewater{position:absolute;left:0;right:0;bottom:0;height:0;z-index:4;pointer-events:none;
+       background:linear-gradient(180deg,rgba(90,180,225,.55),rgba(20,90,150,.78));
+       border-top:3px solid rgba(200,240,255,.8);transition:height .7s ease}
+  .marker{position:absolute;z-index:7;width:8.5%;aspect-ratio:1;transform:translate(-50%,-50%);
+          border:3.5px solid var(--gold);border-radius:50%;pointer-events:none;
+          box-shadow:0 0 0 2px rgba(60,40,0,.55),inset 0 0 0 2px rgba(60,40,0,.35);
+          animation:pop .35s ease}
+  .marker i{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--gold);
+            color:#3a2a08;font:800 15px/26px var(--sans);text-align:center;font-style:normal;
+            border:2px solid #7a5a14;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .marker .b-tr{top:-14px;right:-14px}.marker .b-tl{top:-14px;left:-14px}
+  .marker .b-br{bottom:-14px;right:-14px}.marker .b-bl{bottom:-14px;left:-14px}
+  @keyframes pop{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}
+                 100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  .hintring{position:absolute;z-index:7;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);
+            border:3.5px dashed #7fe3ff;border-radius:50%;pointer-events:none;
+            box-shadow:0 0 18px rgba(90,210,255,.65);animation:pulse 1.1s ease-in-out infinite}
+  .hintring i{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#0b3d5c;
+              color:#bdefff;border:1.5px solid #7fe3ff;border-radius:7px;padding:1px 9px;
+              font:800 12px var(--sans);letter-spacing:1.5px;font-style:normal}
+  @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+  .missx{position:absolute;z-index:7;transform:translate(-50%,-50%);color:#ff5a4e;
+         font:900 34px var(--sans);text-shadow:0 2px 4px rgba(0,0,0,.7);pointer-events:none;
+         animation:fadeout 1s ease forwards}
+  @keyframes fadeout{to{opacity:0;transform:translate(-50%,-70%)}}
+  .choose-note{position:absolute;z-index:8;left:50%;bottom:16px;transform:translateX(-50%);
+       background:rgba(4,20,36,.92);border:1.5px solid var(--gold);color:#ffe9b0;border-radius:10px;
+       padding:8px 18px;font-size:17px;font-weight:700;white-space:nowrap;pointer-events:none}
+  .overlay{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;
+           background:rgba(3,14,26,.62);text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  .overlay .card{background:linear-gradient(#102e4a,#0a2238);border:2px solid var(--gold);
+                 border-radius:16px;padding:26px 38px;max-width:560px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  .overlay h2{font-family:var(--serif);font-size:36px;color:#fff;margin-bottom:8px}
+  .overlay p{color:var(--sub);font-size:18px;line-height:1.45}
+  .overlay button{margin-top:18px;background:linear-gradient(#ffd98a,var(--gold));border:0;
+                  color:#3a2a08;font:800 19px var(--sans);border-radius:10px;padding:12px 30px;cursor:pointer}
+  .overlay button:hover{filter:brightness(1.07)}
+  /* ---------- message + footer ---------- */
+  .msg{min-height:30px;display:flex;align-items:center;gap:10px;font-size:17px;color:#ffe9b0;
+       padding:6px 4px 0}
+  .msg .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);
+            box-shadow:0 0 9px 2px rgba(255,190,90,.7);flex:none}
+  footer{display:grid;grid-template-columns:1.25fr 1.25fr 1.1fr 1fr;gap:14px;margin-top:6px;align-items:stretch}
+  .choice{border-radius:14px;padding:14px 20px 12px;text-align:left;cursor:pointer;font-family:var(--sans);
+          border:2px solid transparent;position:relative;overflow:hidden}
+  .choice::after{content:"";position:absolute;inset:0;pointer-events:none;
+          background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(90,60,20,.10) 26px 28px)}
+  .choice .top{display:flex;justify-content:space-between;align-items:baseline}
+  .choice .name{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.5px}
+  .choice .pts{font-size:21px;font-weight:800}
+  .choice .sub{font-size:17px;margin-top:5px;color:#44524a}
+  .choice.safe{background:linear-gradient(#eaf6e2,var(--mint));color:var(--mint-ink);border-color:#7db98c}
+  .choice.bold{background:linear-gradient(#fff0dd,var(--peach));color:var(--peach-ink);border-color:#d99a6a}
+  .choice.bold .sub{color:#6d5546}
+  .choice.pickable:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .choice.picked{outline:3px solid var(--gold);outline-offset:2px}
+  .choice.dim{opacity:.45;cursor:default}
+  .foundbox{padding:8px 6px 0}
+  .foundbox .lab{color:var(--sub);font-weight:700;letter-spacing:2px;font-size:14px}
+  .foundbox .row{display:flex;align-items:center;gap:14px}
+  .foundbox .num{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+  .dots{display:flex;gap:7px}
+  .dots i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line);font-style:normal}
+  .dots i.on{background:var(--gold);border-color:var(--gold);color:#3a2a08;
+             font:900 16px/22px var(--sans);text-align:center}
+  .foundbox .score{color:var(--sub);font-size:17px;margin-top:4px}
+  .foundbox .score b{color:var(--ink)}
+  .hintbtn{background:linear-gradient(#14486e,#0d3355);border:2px solid var(--line);border-radius:14px;
+           color:#fff;cursor:pointer;font-family:var(--sans);padding:12px 10px}
+  .hintbtn .big{font-size:27px;font-weight:800;letter-spacing:.5px}
+  .hintbtn .small{color:var(--sub);font-size:15px;margin-top:4px}
+  .hintbtn:hover:not(:disabled){filter:brightness(1.15)}
+  .hintbtn:disabled{opacity:.45;cursor:default}
+  .depth{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .depth .lab{color:var(--sub);font-weight:800;letter-spacing:2px;font-size:14px;margin-right:2px}
+  .chip{background:#123a5c;border:1.5px solid var(--line2);color:#cfe4f2;border-radius:8px;
+        padding:6px 0;flex:1;text-align:center;font-size:15px;font-weight:600;min-width:74px}
+  .chip.done{background:#2e6b4e;border-color:#4c9a70;color:#e6f5ea}
+  .chip.cur{background:linear-gradient(#ffd98a,var(--gold));border-color:#c79a3a;color:#3a2a08;font-weight:800}
+  .depth .tail{color:var(--sub);font-size:15px;margin-left:8px;white-space:nowrap}
+  /* ---------- phone ---------- */
+  @media (max-width:760px){
+    .wrap{padding:10px 10px 14px}
+    header{grid-template-columns:1fr auto;gap:8px}
+    .title h1{font-size:26px;white-space:nowrap}
+    .title p{font-size:16px;margin-top:3px}
+    .stat{min-width:0;padding:6px 12px 4px}
+    .stat .lab{font-size:11px}
+    .stat .val{font-size:20px}
+    .hearts{font-size:19px;letter-spacing:2px}
+    #statLevel,#statTime{display:none}
+    .rule{grid-column:1/-1;order:3}
+    .rule .cap{display:none}
+    .rule .body{padding:7px 8px}
+    .rule .body b{font-size:17px}
+    .rule .body span{font-size:14px}
+    .rope{display:none}
+    .planbar{font-size:15px;padding:7px 12px;gap:10px;margin-top:9px;flex-wrap:wrap}
+    .planbar .fc{margin-left:0;border-left:0;padding-left:0;font-size:14px}
+    .panels{grid-template-columns:1fr;gap:10px;margin-top:10px}
+    .tag{font-size:14px;padding:3px 11px;top:9px;left:9px}
+    .choose-note{font-size:15px;bottom:10px;padding:6px 12px}
+    .msg{font-size:16px;min-height:28px}
+    footer{grid-template-columns:1fr 1fr;gap:10px}
+    .choice{padding:11px 14px 10px}
+    .choice .name{font-size:15px;white-space:nowrap}
+    .choice .pts{font-size:14px;white-space:nowrap;margin-left:6px}
+    .choice .sub{font-size:14px}
+    .foundbox{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:2px 2px 0;flex-wrap:wrap}
+    .foundbox .num{font-size:28px;white-space:nowrap}
+    .dots i{width:21px;height:21px}
+    .dots i.on{font-size:13px;line-height:18px}
+    .foundbox .score{margin-top:0;font-size:16px}
+    .hintbtn{grid-column:1/-1;padding:10px}
+    .hintbtn .big{font-size:21px}
+    .depth{gap:5px}
+    .chip{min-width:0;font-size:12px;padding:5px 0;flex:1 1 0}
+    .depth .tail{font-size:13px;flex-basis:100%;margin:2px 0 0}
+    .overlay h2{font-size:27px}
+    .overlay p{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>DAWN HARBOR</h1>
+      <p>Spot the 7 changes before the tide turns</p>
+    </div>
+    <div class="rule">
+      <div class="cap">WORLD RULE</div>
+      <div class="body"><b>Tide rises on every miss —</b>
+        <span>3 misses flood the lower quay</span></div>
+    </div>
+    <div class="stat" id="statLevel"><div class="lab">LEVEL</div><div class="val" id="levelVal">1 / 12</div></div>
+    <div class="stat" id="statTime"><div class="lab">TIME</div><div class="val" id="timeVal">03:00</div></div>
+    <div class="stat"><div class="lab" id="livesLab">LIVES</div><div class="hearts" id="livesVal">♥♥♥</div></div>
+  </header>
+  <div class="rope"></div>
+  <div class="planbar">
+    <span class="pill">PLAN</span><span>Scan towers → boats → quay</span>
+    <span class="fc"><b>FORECAST</b><span id="forecast">Next tide +1 · Fog lifts when you pick · Bonus at 5 finds</span></span>
+  </div>
+
+  <div class="panels" id="panels">
+    <div class="panel" id="panelA">
+      <img id="imgA" src="assets/before.jpg" alt="Harbor before the changes">
+      <div class="fog"></div><div class="tidewater"></div>
+      <div class="tag">BEFORE</div><div class="lantern"></div>
+    </div>
+    <div class="panel" id="panelB">
+      <img id="imgB" src="assets/after.jpg" alt="Harbor after the changes">
+      <div class="fog"></div><div class="tidewater"></div>
+      <div class="tag">AFTER</div><div class="lantern"></div>
+      <div class="overlay" id="overlay"><div class="card">
+        <h2 id="ovTitle"></h2><p id="ovText"></p>
+        <button id="ovBtn"></button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="msg"><span class="dot"></span><span id="msgText"></span></div>
+
+  <footer>
+    <button class="choice safe" id="btnSafe">
+      <span class="top"><span class="name">SAFE · HINT</span><span class="pts" id="safePts">−30 pts</span></span>
+      <span class="sub" id="safeSub">Reveal 1 zone · no tide rise</span>
+    </button>
+    <button class="choice bold" id="btnBold">
+      <span class="top"><span class="name">BOLD CALL</span><span class="pts">+120 pts</span></span>
+      <span class="sub">Name all 7 · a miss = +1 tide · hints cost more</span>
+    </button>
+    <div class="foundbox">
+      <div><div class="lab">FOUND</div>
+        <div class="row"><span class="num" id="foundNum">0 / 7</span>
+        <span class="dots" id="dots"></span></div></div>
+      <div class="score" id="scoreLine">Score <b>0</b> · Tide 0/3</div>
+    </div>
+    <button class="hintbtn" id="btnHint">
+      <div class="big" id="hintBig">HINT — 30 pts</div>
+      <div class="small" id="hintSmall">3 hints left · price rises each use</div>
+    </button>
+  </footer>
+
+  <div class="depth" id="depth"><span class="lab">DEPTH</span></div>
+</div>
+
+<script>
+"use strict";
+/* Diff centers in the 2400x1500 generator scene (from A-diff-records.json
+   component bboxes). x/y normalized; r = fair click radius in scene px. */
+const DIFFS = [
+  {id:"lamp",   x:2160/2400, y:397/1500,  r:185, zone:"the lighthouse top", badge:"b-tl"},
+  {id:"awning", x:716/2400,  y:820/1500,  r:145, zone:"the market awning",  badge:"b-tl"},
+  {id:"window", x:708/2400,  y:869/1500,  r:125, zone:"the shop window",    badge:"b-br"},
+  {id:"flag",   x:574/2400,  y:946/1500,  r:125, zone:"the sailboat flag",  badge:"b-tl"},
+  {id:"fish",   x:742/2400,  y:1000/1500, r:145, zone:"the fish crate",     badge:"b-br"},
+  {id:"cat",    x:2251/2400, y:1188/1500, r:155, zone:"the dock barrels",   badge:"b-tl"},
+  {id:"gull",   x:1522/2400, y:1137/1500, r:155, zone:"the mooring post",   badge:"b-tr"},
+];
+/* 12 harbors: same harbor geometry, dawn palette shifts (applied equally
+   to both panels), clock tightens and hint prices climb. */
+const PALETTES = [
+  ["First light","none"],["Rose dawn","hue-rotate(-14deg) saturate(1.12)"],
+  ["Amber quay","sepia(.28) saturate(1.15)"],["Pale mist","brightness(1.1) saturate(.82)"],
+  ["Coral sky","hue-rotate(-24deg) saturate(1.2)"],["Teal morning","hue-rotate(18deg) saturate(1.05)"],
+  ["Gold hour","sepia(.4) brightness(1.05) saturate(1.2)"],["Violet dusk-dawn","hue-rotate(32deg) saturate(1.1)"],
+  ["Storm pearl","saturate(.68) brightness(1.04) contrast(1.05)"],["Ember dawn","hue-rotate(-34deg) saturate(1.28)"],
+  ["Deep blue hour","hue-rotate(46deg) brightness(.94) saturate(1.15)"],["Last lantern","sepia(.5) hue-rotate(-12deg) saturate(1.25)"],
+];
+const $ = id => document.getElementById(id);
+const S = {
+  level:1, lives:3, score:0, mode:null, found:new Set(), tide:0, hints:0,
+  timeLeft:0, timer:null, streak:0, levelScore:0, over:false, hintId:null,
+  done:new Set(), shot:false,
+};
+const levelTime = lv => Math.max(90, 190 - 10*(lv-1));       // 180s -> 90s
+const hintPrice = () => {
+  const base = S.mode==="bold" ? [90,120,150] : [30,45,60];
+  return base[Math.min(S.hints,2)] + 5*(S.level-1);
+};
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+function msg(t){ $("msgText").textContent = t; }
+function render(){
+  $("levelVal").textContent = S.level+" / 12";
+  $("livesLab").textContent = window.innerWidth<=760
+    ? "LV "+S.level+"/12 · "+fmt(Math.max(0,S.timeLeft)) : "LIVES";
+  $("timeVal").textContent = fmt(Math.max(0,S.timeLeft));
+  $("timeVal").classList.toggle("warn", S.mode && S.timeLeft<=20 && !S.over);
+  $("livesVal").innerHTML = [0,1,2].map(i =>
+    i<S.lives ? "♥" : '<span class="off">♥</span>').join("");
+  $("foundNum").textContent = S.found.size+" / 7";
+  $("dots").innerHTML = DIFFS.map((d,i) =>
+    '<i class="'+(S.found.has(d.id)?"on":"")+'">'+(S.found.has(d.id)?"✓":"")+"</i>").join("");
+  $("scoreLine").innerHTML = "Score <b>"+S.score+"</b> · Tide "+S.tide+"/3"+
+    (S.streak>=2 ? " · Streak ×"+S.streak : "")+
+    " · "+PALETTES[S.level-1][0];
+  const hp = hintPrice();
+  $("safePts").textContent = "−"+(30+5*(S.level-1))+" pts";
+  $("hintBig").textContent = S.hints>=3 ? "HINT — used up" : "HINT — "+hp+" pts";
+  $("hintSmall").textContent = S.hints>=3 ? "No hints left this harbor"
+    : (3-S.hints)+" hints left · price rises each use";
+  $("btnHint").disabled = !S.mode || S.over || S.hints>=3;
+  $("btnSafe").className = "choice safe"+(!S.mode?" pickable":S.mode==="safe"?" picked":" dim");
+  $("btnBold").className = "choice bold"+(!S.mode?" pickable":S.mode==="bold"?" picked":" dim");
+  $("forecast").textContent = S.level<12
+    ? "Next harbor: "+PALETTES[S.level][0]+" · clock "+fmt(levelTime(S.level+1))+" · Bonus at 5 finds"
+    : "Last harbor · Bonus at 5 finds · Finish for the dawn bell";
+  document.querySelectorAll(".tidewater").forEach(el =>
+    el.style.height = (S.tide*6)+"%");
+  const depth = $("depth");
+  depth.querySelectorAll(".chip,.tail").forEach(el=>el.remove());
+  for(let i=1;i<=12;i++){
+    const c=document.createElement("span");
+    c.className="chip"+(i===S.level?" cur":S.done.has(i)?" done":"");
+    c.textContent=window.innerWidth<=760?String(i):"Harbor "+i; depth.appendChild(c);
+  }
+  const tail=document.createElement("span");
+  tail.className="tail"; tail.textContent="12 harbors · 84 changes · 3 tides";
+  depth.appendChild(tail);
+}
+function clearMarks(){
+  document.querySelectorAll(".marker,.hintring,.missx,.choose-note").forEach(el=>el.remove());
+}
+function addMarker(d){
+  const n = [...S.found].indexOf(d.id)+1;
+  ["panelA","panelB"].forEach(pid=>{
+    const m=document.createElement("div"); m.className="marker";
+    m.style.left=(d.x*100)+"%"; m.style.top=(d.y*100)+"%";
+    m.innerHTML='<i class="'+d.badge+'">'+n+"</i>";
+    $(pid).appendChild(m);
+  });
+}
+function startLevel(lv){
+  S.level=lv; S.mode=null; S.found=new Set(); S.tide=0; S.hints=0;
+  S.streak=0; S.levelScore=0; S.over=false; S.hintId=null;
+  S.timeLeft=levelTime(lv);
+  clearInterval(S.timer); S.timer=null;
+  $("overlay").classList.remove("show");
+  clearMarks();
+  const f=PALETTES[lv-1][1];
+  $("imgA").style.filter=f; $("imgB").style.filter=f;
+  ["panelA","panelB"].forEach(pid=>$(pid).classList.add("fogged"));
+  const note=document.createElement("div"); note.className="choose-note";
+  note.textContent="Fogged — pick SAFE or BOLD below";
+  $("panelB").appendChild(note);
+  msg("Harbor "+lv+" · "+PALETTES[lv-1][0]+" — both panels are fogged. "+
+      "SAFE: hints from "+(30+5*(lv-1))+" pts, misses never raise the tide. "+
+      "BOLD: +120 bonus, a miss raises the tide, hints cost more.");
+  render();
+}
+function pickMode(mode){
+  if(S.mode || S.over) return;
+  S.mode=mode;
+  ["panelA","panelB"].forEach(pid=>$(pid).classList.remove("fogged"));
+  document.querySelectorAll(".choose-note").forEach(el=>el.remove());
+  msg(mode==="safe"
+    ? "SAFE — find all 7. Misses cost 10 pts and 5 seconds, never the tide."
+    : "BOLD CALL — find all 7 for +120. Every miss raises the tide; 3 flood the quay.");
+  if(!S.shot){
+    S.timer=setInterval(()=>{
+      S.timeLeft--; render();
+      if(S.timeLeft<=0) failLevel("time");
+    },1000);
+  }
+  render();
+}
+function endLevel(win, reason){
+  S.over=true; clearInterval(S.timer); S.timer=null;
+  const ov=$("overlay"), btn=$("ovBtn");
+  if(win){
+    S.done.add(S.level);
+    const timeBonus=S.timeLeft*2, boldBonus=S.mode==="bold"?120:0;
+    S.score+=timeBonus+boldBonus; S.levelScore+=timeBonus+boldBonus;
+    if(S.level>=12){
+      $("ovTitle").textContent="The dawn bell rings";
+      $("ovText").textContent="All 12 harbors cleared — 84 changes found. Final score "+S.score+".";
+      btn.textContent="Play again";
+      btn.onclick=()=>{S.score=0;S.lives=3;S.done=new Set();startLevel(1);};
+    }else{
+      $("ovTitle").textContent="Harbor "+S.level+" cleared";
+      $("ovText").textContent="All 7 changes found. Time bonus +"+timeBonus+
+        (boldBonus?" · BOLD bonus +120":"")+". Score "+S.score+".";
+      btn.textContent="Next harbor →";
+      btn.onclick=()=>startLevel(S.level+1);
+    }
+  }else{
+    S.lives--; S.score-=S.levelScore; S.levelScore=0;
+    const why = reason==="flood"
+      ? "Three misses — the tide flooded the lower quay."
+      : "The clock ran out and the fog rolled back in.";
+    if(S.lives<=0){
+      $("ovTitle").textContent="The harbor goes dark";
+      $("ovText").textContent=why+" No lives left. Final score "+S.score+".";
+      btn.textContent="Restart the run";
+      btn.onclick=()=>{S.score=0;S.lives=3;S.done=new Set();startLevel(1);};
+    }else{
+      $("ovTitle").textContent="Harbor "+S.level+" lost";
+      $("ovText").textContent=why+" "+S.lives+(S.lives===1?" life":" lives")+
+        " left — this harbor's points are forfeited.";
+      btn.textContent="Retry harbor "+S.level;
+      btn.onclick=()=>startLevel(S.level);
+    }
+  }
+  ov.classList.add("show"); render();
+}
+function failLevel(reason){ if(!S.over) endLevel(false, reason); }
+function tap(panel, nx, ny){
+  if(!S.mode || S.over) return;
+  // nearest unfound diff, distance normalised by its fair radius
+  let best=null, bestD=1e9;
+  for(const d of DIFFS){
+    if(S.found.has(d.id)) continue;
+    const dx=(nx-d.x)*2400, dy=(ny-d.y)*1500;
+    const dist=Math.hypot(dx,dy)/d.r;
+    if(dist<bestD){bestD=dist;best=d;}
+  }
+  if(best && bestD<=1){
+    S.found.add(best.id); S.streak++;
+    let pts=100+(S.streak>=3?10*(S.streak-2):0);
+    if(S.found.size===5) pts+=50;               // forecast bonus at 5 finds
+    S.score+=pts; S.levelScore+=pts;
+    if(S.hintId===best.id){
+      S.hintId=null;
+      document.querySelectorAll(".hintring").forEach(el=>el.remove());
+    }
+    addMarker(best);
+    msg("Found "+S.found.size+" of 7 (+"+pts+") — "+(7-S.found.size)+" still hiding."+
+        (S.found.size===5?" Forecast bonus +50 paid.":""));
+    render();
+    if(S.found.size===7) endLevel(true);
+  }else{
+    S.streak=0;
+    const x=document.createElement("div"); x.className="missx"; x.textContent="✕";
+    x.style.left=(nx*100)+"%"; x.style.top=(ny*100)+"%";
+    panel.appendChild(x); setTimeout(()=>x.remove(),1050);
+    if(S.mode==="bold"){
+      S.tide++; S.score-=15; S.levelScore-=15;
+      msg("Miss — the tide rises ("+S.tide+"/3). "+(3-S.tide)+" more flood the quay.");
+      render();
+      if(S.tide>=3) failLevel("flood");
+    }else{
+      S.score-=10; S.levelScore-=10; S.timeLeft=Math.max(0,S.timeLeft-5);
+      msg("Miss — SAFE holds the tide. −10 pts, −5 seconds.");
+      render();
+      if(S.timeLeft<=0) failLevel("time");
+    }
+  }
+}
+function useHint(){
+  if(!S.mode || S.over || S.hints>=3) return;
+  const left=DIFFS.filter(d=>!S.found.has(d.id));
+  if(!left.length) return;
+  const price=hintPrice();
+  S.score-=price; S.levelScore-=price; S.hints++;
+  const d=left[Math.floor(Math.random()*left.length)];
+  S.hintId=d.id;
+  document.querySelectorAll(".hintring").forEach(el=>el.remove());
+  ["panelA","panelB"].forEach(pid=>{
+    const r=document.createElement("div"); r.className="hintring";
+    r.style.left=(d.x*100)+"%"; r.style.top=(d.y*100)+"%";
+    r.innerHTML="<i>HINT</i>"; $(pid).appendChild(r);
+  });
+  msg("Hint "+S.hints+" of 3 (−"+price+" pts) — search "+d.zone+".");
+  render();
+}
+["panelA","panelB"].forEach(pid=>{
+  $(pid).addEventListener("click", e=>{
+    if(e.target.closest(".overlay")) return;
+    const r=$(pid).getBoundingClientRect();
+    tap($(pid), (e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height);
+  });
+});
+$("btnSafe").onclick=()=>pickMode("safe");
+$("btnBold").onclick=()=>pickMode("bold");
+$("btnHint").onclick=useHint;
+document.addEventListener("keydown", e=>{
+  const k=e.key.toLowerCase();
+  if(k==="s") pickMode("safe");
+  else if(k==="b") pickMode("bold");
+  else if(k==="h") useHint();
+});
+window.addEventListener("resize", render);
+
+/* ---- screenshot states (?shot=cover|gameplay|hint|choose) ---- */
+function shotState(kind){
+  S.shot=true;
+  const st=document.createElement("style");
+  st.textContent=".fog{transition:none}.marker,.hintring{animation:none}";
+  document.head.appendChild(st);
+  startLevel(4); S.done=new Set([1,2,3]); S.score=840; S.lives=3;
+  if(kind==="choose"){ render(); return; }
+  pickMode("bold");
+  S.timeLeft=107; S.tide=1; S.streak=2;
+  ["lamp","awning"].forEach(id=>{S.found.add(id); addMarker(DIFFS.find(d=>d.id===id));});
+  if(kind==="gameplay" || kind==="hint"){
+    ["window","flag"].forEach(id=>{S.found.add(id); addMarker(DIFFS.find(d=>d.id===id));});
+    S.streak=4;
+    msg("Found 4 of 7 — the tide is at 1/3. Three changes still hiding.");
+  }else{
+    msg("BOLD CALL — 2 of 7 found. Every miss raises the tide; 3 flood the quay.");
+  }
+  if(kind==="hint"){
+    S.hints=1; S.score-=105; S.hintId="cat";
+    const d=DIFFS.find(x=>x.id==="cat");
+    ["panelA","panelB"].forEach(pid=>{
+      const r=document.createElement("div"); r.className="hintring";
+      r.style.left=(d.x*100)+"%"; r.style.top=(d.y*100)+"%";
+      r.innerHTML="<i>HINT</i>"; $(pid).appendChild(r);
+    });
+    msg("Hint 1 of 3 (−105 pts) — search the dock barrels.");
+  }
+  render();
+}
+/* ---- autotest (?autotest) : mechanic asserts, result in DOM ---- */
+function autotest(){
+  const out=[]; const ok=(name,cond)=>out.push((cond?"PASS ":"FAIL ")+name);
+  S.shot=true;                       // freeze the clock; drive it by hand
+  startLevel(1);
+  ok("fogged before pick", $("panelA").classList.contains("fogged") && !S.mode);
+  tap($("panelA"), DIFFS[0].x, DIFFS[0].y);
+  ok("no find while fogged", S.found.size===0);
+  pickMode("bold");
+  ok("fog lifts on pick", !$("panelA").classList.contains("fogged"));
+  const s0=S.score;
+  DIFFS.forEach(d=>tap($("panelB"), d.x, d.y));
+  ok("all 7 diffs found by center clicks", S.found.size===7);
+  ok("win overlay + bold/time bonus", S.over && S.score>s0+700+120);
+  $("ovBtn").click();
+  ok("next harbor starts fogged", S.level===2 && !S.mode && S.found.size===0);
+  pickMode("bold");
+  tap($("panelA"), 0.5, 0.12); tap($("panelA"), 0.12, 0.12);
+  ok("bold misses raise tide", S.tide===2);
+  tap($("panelA"), 0.88, 0.12);
+  ok("3rd miss floods, life lost", S.over && S.lives===2);
+  $("ovBtn").click();
+  pickMode("safe");
+  tap($("panelA"), 0.5, 0.12);
+  ok("safe miss: no tide, -5s", S.tide===0 && S.timeLeft===levelTime(2)-5);
+  const p1=hintPrice(), sc=S.score;
+  useHint();
+  ok("hint charges + rings one zone", S.hints===1 && S.score===sc-p1 &&
+     document.querySelectorAll(".hintring").length===2 && !!S.hintId);
+  ok("hint price rises", hintPrice()>p1);
+  useHint(); useHint();
+  const h=S.hints; useHint();
+  ok("hint cap 3", h===3 && S.hints===3);
+  S.timeLeft=1; S.timeLeft--; if(S.timeLeft<=0) failLevel("time");
+  ok("timer out loses life", S.over && S.lives===1);
+  // every level: 7 diffs, palette set, clock in range
+  let levelsOk=true;
+  for(let lv=1;lv<=12;lv++){
+    startLevel(lv);
+    if(DIFFS.length!==7 || !PALETTES[lv-1] || levelTime(lv)<90) levelsOk=false;
+  }
+  ok("12 harbors x 7 = 84 changes configured", levelsOk);
+  const pre=document.createElement("pre"); pre.id="autotest-result";
+  pre.textContent=out.join("\n")+"\n"+(out.some(l=>l.startsWith("FAIL"))?"AUTOTEST FAIL":"AUTOTEST PASS");
+  document.body.appendChild(pre);
+  document.title=pre.textContent.split("\n").pop();
+}
+const q=new URLSearchParams(location.search);
+if(q.has("autotest")) autotest();
+else if(q.get("shot")) shotState(q.get("shot"));
+else startLevel(1);
+window.__game={S,DIFFS,tap,pickMode,useHint,startLevel};
+</script>
+</body>
+</html>

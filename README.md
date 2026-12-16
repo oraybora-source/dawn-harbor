@@ -46,10 +46,9 @@ hour, last lantern; applied equally to both panels so it can never fake a
 difference), tightens the clock from 180s to 90s, and raises hint prices.
 84 changes = 12 harbors × 7, combinatorial, not 12 unique scenes.
 
-The scene is code-generated, not AI raster: `tools/` holds the Python/Pillow
-component generator (`komponen.py`, `semantik.py`, `build_designA.py`) and
-`tools/render_assets.py` renders `game/assets/before.jpg` / `after.jpg`
-from it. The game itself is one dependency-free HTML file — no libraries,
+The scene is code-generated, not AI raster: a Python/Pillow component
+generator rendered `game/assets/before.jpg` / `after.jpg` for this entry.
+The game itself is one dependency-free HTML file — no libraries,
 no network. Played with mouse or touch, or fully by keyboard: S/B pick,
 arrow keys move the finder on both panels, Enter checks the spot, H buys a
 hint and M toggles the locally generated WebAudio cues; on a phone
